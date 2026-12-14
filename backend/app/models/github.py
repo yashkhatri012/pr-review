@@ -1,4 +1,6 @@
 from pydantic import BaseModel, Field
+from typing import Literal
+
 
 
 class ChangedFile(BaseModel):
@@ -42,3 +44,16 @@ class PreparedPullRequest(BaseModel):
     description: str
     files: list[ReviewableFile]
     skipped_files: list[SkippedFile]
+
+class ReviewFinding(BaseModel):
+    severity: Literal["critical", "high", "medium", "low"]
+    title: str
+    line: int | None = None
+    explanation: str
+    suggested_fix: str | None = None
+
+
+class FileReview(BaseModel):
+    filename: str
+    findings: list[ReviewFinding] = Field(default_factory=list)
+    notes: str = ""
