@@ -5,10 +5,12 @@ from pathlib import PurePosixPath
 from app.models.github import (
     PullRequest,
     PreparedPullRequest,
+    ChangedFile,
     ReviewableFile,
     SkippedFile
 )
 from app.utils.ignore import IGNORED_EXTENSIONS,  IGNORED_FILES,  IGNORED_DIRECTORIES
+from app.github_services.context_provider import get_file_content
 MAX_PATCH_SIZE = 18000
 
 
@@ -34,7 +36,7 @@ def get_skip(file) -> bool | None:
 
 def prepare_pull_request(pr: PullRequest) -> PreparedPullRequest:
 
-    reviewable_files: list[ReviewableFile] = []
+    reviewable_files: list[ChangedFile] = []
     skipped_files: list[SkippedFile] = []
 
     for file in pr.files:
@@ -43,12 +45,17 @@ def prepare_pull_request(pr: PullRequest) -> PreparedPullRequest:
             skipped_files.append(SkippedFile(filename=file.filename))
             continue
 
+
+
+        content, context_note = get_file_content(pr, file)
         reviewable_files.append(ReviewableFile(
             filename=file.filename,
             status=file.status,
             patch=file.patch,
             additions=file.additions,
-            deletions=file.deletions
+            deletions=file.deletions,
+            content=content,
+            context_note=context_note
             )
         )
 
@@ -59,5 +66,10 @@ def prepare_pull_request(pr: PullRequest) -> PreparedPullRequest:
         title=pr.title,
         description=pr.description,
         files=reviewable_files,
-        skipped_files=skipped_files
+        skipped_files=skipped_files,
+        
+        base_branch=pr.base_branch,
+        head_branch=pr.head_branch,
+        base_sha=pr.base_sha,
+        head_sha=pr.head_sha,
     )

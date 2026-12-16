@@ -97,5 +97,8 @@ def fetch_pull_request(pr_url: str) -> PullRequest:
         head_branch=metadata["head"]["ref"],
         base_sha=metadata["base"]["sha"],
         head_sha=metadata["head"]["sha"],
+        head_repository=(
+            metadata["head"].get("repo") or {}
+        ).get("full_name"),
         files=files
     )

@@ -1,17 +1,22 @@
-from app.github_services.github_client import fetch_pull_request
-from app.github_services.pr_processor import prepare_pull_request
+from app.graph.graph import build_graph
 
-from app.review import review_file
 
-pr_url = input("Enter PR URL: ")
+def main():
+    pr_url = input("Enter PR URL: ").strip()
 
-pr = fetch_pull_request(pr_url)
-prepared_pr = prepare_pull_request(pr)
+    graph = build_graph()
 
-if prepared_pr.files:
-    result = review_file(
-        prepared_pr,
-        prepared_pr.files[0]
-    )
+    result = graph.invoke({
+        "pr_url": pr_url
+    })
 
-    print(result.model_dump_json(indent=2))
+    report = result["report"]
+
+    print(report.model_dump_json(indent=2))
+
+    with open("review_output.json", "w", encoding="utf-8") as f:
+        f.write(report.model_dump_json(indent=2))
+
+
+if __name__ == "__main__":
+    main()

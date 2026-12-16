@@ -2,19 +2,22 @@ from pydantic import BaseModel, Field
 from typing import Literal
 
 
+# =========================
+# GitHub Data Models
+# =========================
 
 class ChangedFile(BaseModel):
     filename: str
     status: str
     patch: str
-    additions: int
-    deletions: int
+    additions: int = Field(ge=0)
+    deletions: int = Field(ge=0)
 
 
 class PullRequest(BaseModel):
     owner: str
     repo: str
-    number: int
+    number: int = Field(gt=0)
     title: str
     description: str
     base_branch: str
@@ -22,38 +25,28 @@ class PullRequest(BaseModel):
     base_sha: str
     head_sha: str
     files: list[ChangedFile]
+    head_repository: str | None = None
 
 
-class ReviewableFile(BaseModel):
-    filename: str
-    status: str
-    patch: str
-    additions: int
-    deletions: int
-
+# =========================
+# PR Processing Models
+# =========================
 
 class SkippedFile(BaseModel):
     filename: str
-   
 
-class PreparedPullRequest(BaseModel):
-    owner: str
-    repo: str
-    number: int
-    title: str
-    description: str
+class ReviewableFile(ChangedFile):
+    content: str | None = None
+    context_note: str = ""
+    
+
+
+class PreparedPullRequest(PullRequest):
     files: list[ReviewableFile]
-    skipped_files: list[SkippedFile]
-
-class ReviewFinding(BaseModel):
-    severity: Literal["critical", "high", "medium", "low"]
-    title: str
-    line: int | None = None
-    explanation: str
-    suggested_fix: str | None = None
+    skipped_files: list[SkippedFile] = Field(
+        default_factory=list
+    )
 
 
-class FileReview(BaseModel):
-    filename: str
-    findings: list[ReviewFinding] = Field(default_factory=list)
-    notes: str = ""
+
+
