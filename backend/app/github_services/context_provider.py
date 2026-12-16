@@ -7,7 +7,7 @@ from urllib.parse import quote
 from app.models.github import PullRequest, ChangedFile
 
 
-MAX_CONTENT_SIZE = 30000
+MAX_CONTENT_SIZE = 1000000
 
 
 def get_file_content(

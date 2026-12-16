@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import ClassVar
 
 from app.llm.llm import get_llm
-from app.prompts import BASE_REVIEW_PROMPT
+from app.prompts import SYSTEM_PROMPT
 from app.models.github import (
     PreparedPullRequest,
    
@@ -31,7 +31,7 @@ class BaseReviewAgent(ABC):
         pass
 
     def build_system_prompt(self) -> str:
-        return BASE_REVIEW_PROMPT.format(
+        return SYSTEM_PROMPT.format(
             focus_description=self.focus_description
         )
 

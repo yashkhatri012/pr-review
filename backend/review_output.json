@@ -13,7 +13,7 @@
         {
           "filename": "yt_dlp/extractor/patreon.py",
           "findings": [],
-          "notes": "Inspected the diff and full source for the Patreon extractor modifications. The addition of webpage validation checks for Vimeo embeds and general embed URLs correctly handles deleted or invalid embeds by falling back to other extraction mechanisms such as post files or m3u8 streams. No logical errors, unhandled edge cases, or exception handling issues were introduced."
+          "notes": "Inspected the changes made to yt_dlp/extractor/patreon.py to handle dead or invalid Vimeo and general embed URLs on Patreon posts. The code correctly introduces validation checks via self._request_webpage() before returning URL results, allowing the extractor to gracefully fall back to alternative formats like post_file or m3u8. No regressions, concurrency issues, or unhandled exceptions were identified."
         }
       ]
     },
@@ -23,7 +23,7 @@
         {
           "filename": "yt_dlp/extractor/patreon.py",
           "findings": [],
-          "notes": "Reviewed the changes in the Patreon extractor. The additions include validity checks via HTTP requests (`_request_webpage`) for external Vimeo and general embed URLs before returning them as results. No security vulnerabilities such as injection, unsafe input handling, or authorization flaws were identified in the changes."
+          "notes": "Inspected the changes made to the Patreon extractor regarding checking embedded Vimeo and generic URLs before returning results. The changes correctly utilize _request_webpage with fatal=False and errnote=False to gracefully fall back when embeds are dead or unreachable. No security vulnerabilities, unsafe inputs, or authorization issues were introduced."
         }
       ]
     }

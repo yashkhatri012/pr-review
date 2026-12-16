@@ -26,6 +26,9 @@ def review_file(
 
     Code Diff:
     {file.patch}
+
+    Full Source Code:
+    {file.content if file.content is not None else "Unavailable"}
     """
 
     result = structured_llm.invoke([
